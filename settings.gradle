@@ -15,5 +15,5 @@ dependencyResolutionManagement {
         maven { url 'https://jitpack.io' }
     }
 }
-rootProject.name = "PBN9"
+rootProject.name = "PBN9web"
 include ':app'

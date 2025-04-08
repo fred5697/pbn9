@@ -41,6 +41,7 @@
             android:gravity="center"
             android:onClick="@{() -> fragment.measureTargetColorp()}"
             android:text="量測紙張"
+
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.247"
@@ -62,6 +63,32 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintVertical_bias="0.583" />
+
+        <EditText
+            android:id="@+id/editText"
+            android:layout_width="186dp"
+            android:layout_height="40dp"
+            android:hint="工號"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.111"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.982" />
+
+        <Button
+            android:id="@+id/btn_upload"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:onClick="@{() -> fragment.upload()}"
+            android:text="上傳"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.755"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.983" />
 
 
         <TextView
@@ -253,6 +280,8 @@
             android:layout_height="wrap_content"
             android:text="@{fragment.m_DeC_Value}"
             android:textSize="16sp"
+            android:background="#B5D4FA"
+            android:textColor="@{fragment.deCValueAsFloat > 3.5 ? @color/red5733 : @color/black}"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.916"
@@ -338,6 +367,8 @@
             android:layout_height="wrap_content"
             android:text="@{fragment.m_DeM_Value}"
             android:textSize="16sp"
+            android:background="#F5B7DB"
+            android:textColor="@{fragment.deMValueAsFloat > 3.5 ? @color/red5733 : @color/black}"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.916"
@@ -410,6 +441,8 @@
             android:layout_height="wrap_content"
             android:text="@{fragment.m_DeY_Value}"
             android:textSize="16sp"
+            android:background="#F3FFAA"
+            android:textColor="@{fragment.deYValueAsFloat > 3.5 ? @color/red5733 : @color/black}"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.916"
@@ -483,6 +516,8 @@
             android:layout_height="wrap_content"
             android:text="@{fragment.m_DeK_Value}"
             android:textSize="16sp"
+            android:background="#B5B4B3"
+            android:textColor="@{fragment.deKValueAsFloat > 4.2 ? @color/red5733 : @color/black}"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.916"
@@ -554,6 +589,8 @@
             android:layout_height="wrap_content"
             android:text="@{fragment.m_TVC_Value}"
             android:textSize="16sp"
+            android:background="#B5D4FA"
+            android:textColor="@{fragment.deCTValueAsFloat > 4 ? @color/red5733 : @color/black}"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.916"
@@ -625,6 +662,8 @@
             android:layout_height="wrap_content"
             android:text="@{fragment.m_TVM_Value}"
             android:textSize="16sp"
+            android:background="#F5B7DB"
+            android:textColor="@{fragment.deMTValueAsFloat > 4 ? @color/red5733 : @color/black}"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.916"
@@ -698,6 +737,8 @@
             android:layout_height="wrap_content"
             android:text="@{fragment.m_TVY_Value}"
             android:textSize="16sp"
+            android:background="#F3FFAA"
+            android:textColor="@{fragment.deYTValueAsFloat > 4 ? @color/red5733 : @color/black}"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.916"
@@ -771,6 +812,8 @@
             android:layout_height="wrap_content"
             android:text="@{fragment.m_TVK_Value}"
             android:textSize="16sp"
+            android:background="#B5B4B3"
+            android:textColor="@{fragment.deKTValueAsFloat > 4 ? @color/red5733 : @color/black}"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.916"
@@ -852,6 +895,19 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintVertical_bias="0.502" />
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@{fragment.m_df_Value}"
+            android:textSize="16sp"
+            android:background="#B5B4B3"
+            android:textColor="@{fragment.deFTValueAsFloat > 2.3 ? @color/red5733 : @color/black}"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.916"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.502" />
 
         <TextView
             android:layout_width="wrap_content"

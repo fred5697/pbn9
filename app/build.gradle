@@ -6,7 +6,7 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.pbn.ct9"
+        applicationId 'com.pbn.ct9web'
         minSdk 23
         targetSdk 33
         versionCode 1
