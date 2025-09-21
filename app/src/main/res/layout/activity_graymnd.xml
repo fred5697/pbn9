@@ -7,7 +7,7 @@
 
         <variable
             name="ccmnd"
-            type="com.pbn.ct9.ui.personalColor.Graymnd" />
+            type="com.pbn.ct9Web.ui.personalColor.Graymnd" />
 
     </data>
 

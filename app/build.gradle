@@ -38,7 +38,7 @@ android {
         dataBinding true
 //        viewBinding true
     }
-    namespace 'com.pbn.ct9'
+    namespace 'com.pbn.ct9Web'
 }
 
 dependencies {

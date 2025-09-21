@@ -7,7 +7,7 @@
 
         <variable
             name="swipe"
-            type="com.pbn.ct9.ui.personalColor.SwipeLeft" />
+            type="com.pbn.ct9Web.ui.personalColor.SwipeLeft" />
 
     </data>
 

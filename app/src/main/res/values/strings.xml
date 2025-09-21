@@ -1,6 +1,6 @@
 <resources>
     <!-- app, nav -->
-    <string name="app_name">PBN9</string>
+    <string name="app_name">PBN9WEB</string>
     <string name="title_home">濃度計</string>
     <string name="title_personal_color">CT9 檢測</string>
     <string name="title_member_center">儀器設定</string>

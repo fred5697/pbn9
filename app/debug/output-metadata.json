@@ -4,7 +4,7 @@
     "type": "APK",
     "kind": "Directory"
   },
-  "applicationId": "com.pbn.ct9",
+  "applicationId": "com.pbn.ct9web",
   "variantName": "debug",
   "elements": [
     {

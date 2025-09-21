@@ -6,7 +6,7 @@
     <data>
         <variable
             name="fragment"
-            type="com.pbn.ct9.ui.personalColor.PersonalColorFragment" />
+            type="com.pbn.ct9Web.ui.personalColor.PersonalColorFragment" />
     </data>
 
 

@@ -37,13 +37,13 @@
             android:name=".ui.personalColor.Graymnd"
             android:exported="false" />
         <activity
-            android:name="com.pbn.ct9.ui.memberCenter.BleDeviceSearch"
+            android:name="com.pbn.ct9Web.ui.memberCenter.BleDeviceSearch"
             android:exported="false" />
         <activity
-            android:name="com.pbn.ct9.ui.memberCenter.BleDeviceAdjust"
+            android:name="com.pbn.ct9Web.ui.memberCenter.BleDeviceAdjust"
             android:exported="false" />
         <activity
-            android:name="com.pbn.ct9.MainActivity"
+            android:name="com.pbn.ct9Web.MainActivity"
             android:exported="true"
             android:label="@string/app_name">
             <intent-filter>
