@@ -9,6 +9,7 @@ import android.util.Log;
 import com.clj.fastble.BleManager;
 import com.clj.fastble.callback.BleNotifyCallback;
 import com.clj.fastble.callback.BleWriteCallback;
+import com.clj.fastble.data.BleDevice;
 import com.clj.fastble.exception.BleException;
 import com.clj.fastble.utils.HexUtil;
 import com.pbn.ct9.bean.AdjustBean;
@@ -66,9 +67,33 @@ class BluetoothManager extends IBluetoothManager
 		this.mContext = context;
 	}
 
+	private void sendAppBroadcast(Intent intent) {
+		intent.setPackage(mContext.getPackageName());
+		mContext.sendBroadcast(intent);
+	}
+
 	@Override public void setNotify() {
-		BleManager.getInstance().stopNotify(BleManager.getInstance().getAllConnectedDevice().get(0), serviceUUid, writeChaUUid);
-		new Handler().postDelayed(() -> BleManager.getInstance().notify(BleManager.getInstance().getAllConnectedDevice().get(0),
+		BleDevice targetDevice = connectDevice;
+		if(targetDevice == null) {
+			if(BleManager.getInstance().getAllConnectedDevice().isEmpty()) {
+				Log.w(TAG, "setNotify skipped: no connected BLE device");
+				connect_init = false;
+				return;
+			}
+			targetDevice = BleManager.getInstance().getAllConnectedDevice().get(0);
+			connectDevice = targetDevice;
+		}
+
+		BleManager.getInstance().stopNotify(targetDevice, serviceUUid, writeChaUUid);
+		BleDevice finalTargetDevice = targetDevice;
+		new Handler().postDelayed(() -> {
+			if(!BleManager.getInstance().isConnected(finalTargetDevice)) {
+				Log.w(TAG, "setNotify aborted: BLE device already disconnected");
+				connect_init = false;
+				connectDevice = null;
+				return;
+			}
+			BleManager.getInstance().notify(finalTargetDevice,
 				serviceUUid, writeChaUUid, new BleNotifyCallback()
 				{
 
@@ -92,7 +117,7 @@ class BluetoothManager extends IBluetoothManager
 							}
 							Intent intent = new Intent(Constant.SET_DEVICE_DISPLAY_PARAM);
 							intent.putExtra("state", data[ 2 ]);
-							mContext.sendBroadcast(intent);
+											sendAppBroadcast(intent);
 						}
 						else if(HexUtil.formatHexString(data).startsWith("bb1b")) {
 							initStatus();
@@ -107,7 +132,7 @@ class BluetoothManager extends IBluetoothManager
 							}
 							Intent intent = new Intent(Constant.SET_TOLERANCE);
 							intent.putExtra("state", data[ 2 ]);
-							mContext.sendBroadcast(intent);
+											sendAppBroadcast(intent);
 						}
 						else if(HexUtil.formatHexString(data).startsWith("bb14")) {
 							initStatus();
@@ -122,36 +147,36 @@ class BluetoothManager extends IBluetoothManager
 							}
 							Intent intent = new Intent(Constant.SET_TOLERANCE);
 							intent.putExtra("state", data[ 2 ]);
-							mContext.sendBroadcast(intent);
+											sendAppBroadcast(intent);
 						}
 						else if(HexUtil.formatHexString(data).startsWith("bb10")) {
 							initStatus();
 							AdjustBean adjustBean = DataParse.parseAdjust(data);
-							Log.i(TAG, "blackAdjust===>" + adjustBean.toString());
+							Log.i(TAG, "blackAdjust===>" + adjustBean);
 							Intent intent = new Intent(Constant.BLACK_ADJUST);
 							intent.putExtra("data", adjustBean);
-							mContext.sendBroadcast(intent);
+							sendAppBroadcast(intent);
 						}
 						else if(HexUtil.formatHexString(data).startsWith("bb11")) {
 							initStatus();
 							AdjustBean adjustBean = DataParse.parseAdjust(data);
-							Log.i(TAG, "whiteAdjust===>" + adjustBean.toString());
+							Log.i(TAG, "whiteAdjust===>" + adjustBean);
 							Intent intent = new Intent(Constant.WHITE_ADJUST);
 							intent.putExtra("data", adjustBean);
-							mContext.sendBroadcast(intent);
+							sendAppBroadcast(intent);
 						}
 						else if(HexUtil.formatHexString(data).startsWith("bb01")) {
 							initStatus();
 							MeasureBean bean = DataParse.parseMeasure(data);
-							Log.i(TAG, "measure===>" + bean.toString());
+							Log.i(TAG, "measure===>" + bean);
 							Intent intent = new Intent(Constant.MEASURE);
 							intent.putExtra("data", bean);
-							mContext.sendBroadcast(intent);
+							sendAppBroadcast(intent);
 						}
 						else if(HexUtil.formatHexString(data).startsWith("bb03")) {
 							initStatus();
 							ReadLabMeasureDataBean bean = DataParse.parseReadLabMeasureData(data);
-							Log.i(TAG, "readLabMeasureData===>" + bean.toString());
+							Log.i(TAG, "readLabMeasureData===>" + bean);
 							Intent intent = new Intent(Constant.READ_LAB_MEASURE_DATA);
 							intent.putExtra("data", bean);
 							mContext.sendBroadcast(intent);
@@ -159,7 +184,7 @@ class BluetoothManager extends IBluetoothManager
 						else if(HexUtil.formatHexString(data).startsWith("bb04")) {
 							initStatus();
 							ReadRgbMeasureDataBean bean = DataParse.parseReadRgbMeasureData(data);
-							Log.i(TAG, "readGgbMeasureData===>" + bean.toString());
+							Log.i(TAG, "readGgbMeasureData===>" + bean);
 							Intent intent = new Intent(Constant.READ_RGB_MEASURE_DATA);
 							intent.putExtra("data", bean);
 							mContext.sendBroadcast(intent);
@@ -215,7 +240,7 @@ class BluetoothManager extends IBluetoothManager
 							intent.putExtra("standard_num", standardNum);
 						}
 						else if(HexUtil.formatHexString(data).startsWith("bb1605")) {
-							if(data.length == 20 && HexUtil.formatHexString(data).substring(16, 18).equals("ff")) {
+							if(data.length == 20 && HexUtil.formatHexString(data, true).startsWith("ff", 16)) {
 								initStatus();
 								BleManager.getInstance().setOperateTimeout(2000);
 							}
@@ -270,7 +295,7 @@ class BluetoothManager extends IBluetoothManager
 											Intent intent = new Intent(Constant.GET_DEVICE_INFO);
 											intent.putExtra("data", deviceInfoStruct);
 											mContext.sendBroadcast(intent);
-											Log.i(TAG, "getDeviceInfo===>" + deviceInfoStruct.toString());
+											Log.i(TAG, "getDeviceInfo===>" + deviceInfoStruct);
 										}
 									}
 									break;
@@ -280,11 +305,10 @@ class BluetoothManager extends IBluetoothManager
 									}
 									if(realByte.length == 250) {
 										byte[] end = ArrayUtils.subarray(realByte, 248, 249);
-										HexUtil.formatHexString(realByte);
 										if(HexUtil.formatHexString(end).equals("ff")) {
 											initStatus();
 											StandardSampleDataBean.StandardDataBean standardDataBean = DataParse.parseGetStandardForNum(realByte);
-											Log.i(TAG, "getStandardData===>index===>" + index + "===>" + standardDataBean.toString());
+											Log.i(TAG, "getStandardData===>index===>" + index + "===>" + standardDataBean);
 											Intent intent = new Intent(Constant.GET_STANDARD_DATA_FOR_NUM);
 											intent.putExtra("data", standardDataBean);
 											mContext.sendBroadcast(intent);
@@ -304,41 +328,63 @@ class BluetoothManager extends IBluetoothManager
 
 					@Override
 					public void onNotifySuccess() {
+						connect_init = true;
 						Log.d(TAG, "onNotifySuccess-" + Thread.currentThread().getId());
 					}
 
 					@Override
 					public void onNotifyFailure(BleException exception) {
+						connect_init = false;
+						connectDevice = null;
 						Log.d(TAG, "onNotifyFailure-" + Thread.currentThread().getId());
 					}
-				}), 1000);
+				});
+		}, 1000);
 	}
 
 	@Override public boolean isConnected() {
-		return BleManager.getInstance().isConnected(connectDevice);
+		return connectDevice != null && BleManager.getInstance().isConnected(connectDevice);
 	}
 
 
 	/**
 	 * 200位获取测量结果方法 Method of obtaining measurement results with 200 bits
 	 *
-	 * @param data
+	 * @param data instrument payload bytes
 	 */
 	private void readNewMeasureResult(byte[] data) {
-		if(realByte.length < 200) {
+		if(realByte.length < 250) {
 			realByte = ArrayUtils.addAll(realByte, data);
 		}
-		//来自仪器，默认展示test数据 From the instrument, the default display test data
-		if(realByte.length == 200) {
-			byte[] end = ArrayUtils.subarray(realByte, 198, 199);
-			if(HexUtil.formatHexString(realByte).startsWith("bb02") && HexUtil.formatHexString(end).equals("ff")) {
-				initStatus();
-				ReadMeasureDataBean dataBean = DataParse.parseReadMeasureData(realByte);
-				Intent intent = new Intent(Constant.READ_MEASURE_DATA);
-				intent.putExtra("data", dataBean);
-				mContext.sendBroadcast(intent);
-				Log.i(TAG, "readMeasureData===>" + dataBean.toString());
+		String packetHex = HexUtil.formatHexString(realByte);
+		boolean hasValidPrefix = packetHex.startsWith("bb02") || packetHex.startsWith("bb04");
+		boolean hasEnoughBytesForHeader = realByte.length >= 8;
+		boolean hasPacketTail = realByte.length >= 2 && realByte[ realByte.length - 2 ] == (byte) 0xff;
+		int expectedLength = -1;
+		int waveCount = -1;
+		if(hasEnoughBytesForHeader) {
+			waveCount = ByteUtil.get8Bit(realByte[ 7 ]);
+			if(waveCount > 0) {
+				expectedLength = 8 + waveCount * 4 + 12 + 2;
 			}
+		}
+		boolean reachedExpectedLength = expectedLength > 0 && realByte.length >= expectedLength;
+		boolean reachedLegacyLength = realByte.length >= 200;
+
+		if(hasValidPrefix && (reachedExpectedLength || (hasPacketTail && reachedLegacyLength))) {
+			byte[] measurePacket = realByte;
+			if(reachedExpectedLength && expectedLength < realByte.length) {
+				measurePacket = ArrayUtils.subarray(realByte, 0, expectedLength);
+			}
+			else if(!reachedExpectedLength && reachedLegacyLength) {
+				measurePacket = ArrayUtils.subarray(realByte, 0, 200);
+			}
+			initStatus();
+			ReadMeasureDataBean dataBean = DataParse.parseReadMeasureData(measurePacket);
+			Intent intent = new Intent(Constant.READ_MEASURE_DATA);
+			intent.putExtra("data", dataBean);
+			sendAppBroadcast(intent);
+			Log.i(TAG, "readMeasureData===>" + dataBean);
 		}
 
 	}
@@ -381,10 +427,10 @@ class BluetoothManager extends IBluetoothManager
 							@Override
 							public void onError(Throwable e) {
 								//todo: 如果要 retry 的話要坐在這, 要考慮 setNotify failed 的情況
-								Log.d(TAG, e.getMessage());
+											Log.d(TAG, String.valueOf(e.getMessage()));
 								Intent intent = new Intent(Constant.ON_FAIL);
 								intent.putExtra(Constant.ON_FAIL, order);
-								mContext.sendBroadcast(intent);
+																							sendAppBroadcast(intent);
 							}
 
 							@Override
@@ -429,7 +475,8 @@ class BluetoothManager extends IBluetoothManager
 			Thread.sleep(100);
 		}
 		catch(InterruptedException e) {
-			e.printStackTrace();
+			Thread.currentThread().interrupt();
+			Log.e(TAG, "Interrupted while pacing BLE write operations", e);
 		}
 
 		switch(order) {

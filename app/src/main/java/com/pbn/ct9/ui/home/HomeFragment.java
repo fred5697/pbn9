@@ -95,7 +95,7 @@ public class HomeFragment extends Fragment
 		View root = binding.getRoot();
 		binding.setFragment(this);
 
-		if(IBluetoothManager.getInstance().connect_init && IBluetoothManager.getInstance().isConnected()) {
+		if(mSpectrometerBroadcast == null) {
 			//MessageDialogUtil.okMsgBox((AppCompatActivity) getActivity(), getString(R.string.msg_box_title), "開始測量！");
 			final DecimalFormat format = new DecimalFormat();
 			format.setMaximumFractionDigits(2);
@@ -731,6 +731,7 @@ public class HomeFragment extends Fragment
 		super.onDestroyView();
 		if(mSpectrometerBroadcast != null)
 			mSpectrometerBroadcast.unregisterReceiver();
+		mSpectrometerBroadcast = null;
 		binding = null;
 	}
 

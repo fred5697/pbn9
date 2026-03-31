@@ -6,28 +6,30 @@ import static java.lang.Math.pow;
 import static java.lang.Math.round;
 import static java.lang.Math.sqrt;
 
+import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
-import android.util.Log;
+import android.os.Handler;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.ColorUtils;
 import androidx.databinding.ObservableField;
+import androidx.databinding.ObservableFloat;
 import androidx.databinding.ObservableInt;
 import androidx.fragment.app.Fragment;
 
 import com.pbn.ct9.AppStart;
-import com.pbn.ct9.MainActivity;
 import com.pbn.ct9.R;
 import com.pbn.ct9.bean.MeasureBean;
 import com.pbn.ct9.bean.ReadMeasureDataBean;
@@ -35,17 +37,25 @@ import com.pbn.ct9.bean.ReadRgbMeasureDataBean;
 import com.pbn.ct9.ble.IBluetoothManager;
 import com.pbn.ct9.broadcast.SpectrometerBroadcast;
 import com.pbn.ct9.databinding.FragmentPersonalColorBinding;
-import com.pbn.ct9.ui.memberCenter.BleDeviceSearch;
+import com.pbn.ct9.ui.home.HomeFragment;
 import com.pbn.ct9.utils.Constant;
 import com.pbn.ct9.utils.MessageDialogUtil;
 import com.pbn.ct9.utils.WaitDialogUtil;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.text.DecimalFormat;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
-
+import android.os.AsyncTask;
+import android.os.Handler;
+import android.app.AlertDialog;
 
 public class PersonalColorFragment extends Fragment implements View.OnClickListener
 {
@@ -61,6 +71,8 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 	public final ObservableField<String> m_ap_Value = new ObservableField<>("-");
 	public final ObservableField<String> m_bp_Value = new ObservableField<>("-");
 	public final ObservableField<String> m_score_Value = new ObservableField<>("-");
+
+	public String ss0="";
 
 
 	public double mpL = 0;
@@ -83,10 +95,10 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 	public double SKTa = 0;
 	public double SKTb = 0;
 
-	public double TC50 = 64;
-	public double TM50 = 64;
-	public double TY50 = 64;
-	public double TK50 = 67;
+	public double TC50 = 65;
+	public double TM50 = 65;
+	public double TY50 = 65;
+	public double TK50 = 68;
 	public double dl;
 	public double df;
 	public double dlT;
@@ -216,6 +228,26 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 	public final ObservableField<String> m_TVM_Value = new ObservableField<>("-");
 	public final ObservableField<String> m_TVY_Value = new ObservableField<>("-");
 	public final ObservableField<String> m_TVK_Value = new ObservableField<>("-");
+	public final ObservableField<String> m_TVCc_Value = new ObservableField<>("-");
+	public final ObservableField<String> m_TVMc_Value = new ObservableField<>("-");
+	public final ObservableField<String> m_TVYc_Value = new ObservableField<>("-");
+	public final ObservableField<String> m_TVKc_Value = new ObservableField<>("-");
+
+	public final ObservableFloat deCValueAsFloat = new ObservableFloat(0.0f);
+	public final ObservableFloat deMValueAsFloat = new ObservableFloat(0.0f);
+	public final ObservableFloat deYValueAsFloat = new ObservableFloat(0.0f);
+	public final ObservableFloat deKValueAsFloat = new ObservableFloat(0.0f);
+	public final ObservableFloat deCTValueAsFloat = new ObservableFloat(0.0f);
+	public final ObservableFloat deMTValueAsFloat = new ObservableFloat(0.0f);
+	public final ObservableFloat deYTValueAsFloat = new ObservableFloat(0.0f);
+	public final ObservableFloat deKTValueAsFloat = new ObservableFloat(0.0f);
+	public final ObservableFloat deLValueAsFloat = new ObservableFloat(0.0f);
+	public final ObservableFloat deFTValueAsFloat = new ObservableFloat(0.0f);
+
+
+
+
+
 	public double SolidC;
 	public double SolidM;
 	public double SolidY;
@@ -359,7 +391,42 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 					new SpectrometerBroadcast.onBroadcastReceived() {
 						@Override
 						public void onMeasure(MeasureBean data) {
-							//Log.d("PersonalColorFragment", "onReadMeasureData: " + data.toString());
+							//System.out.println("data 394 " + data.toString());
+							//System.out.println("get data 395 " + data.getData()[0]);
+//////////////////////////////////////////////////////////
+							String fileContent = readFile("installBit.txt", requireContext()); // In an Activity
+							System.out.println("File Content: " + fileContent);
+
+
+							if (!fileContent.equals("1")) {
+								System.out.println("File Content not 1: " + fileContent);
+								showTimedMessageDialog("", "請先登錄序號!");
+							}
+							else {
+								System.out.println("File Content 236: " + fileContent);
+
+							}
+
+							ss0 =String.valueOf(Constant.DEVICE_NAME);
+							System.out.println("Formatted ss0: " + ss0);
+
+							String fileContentSn = readFile("snString.txt", requireContext()); // In an Activity
+							System.out.println("File Content: " + fileContentSn);
+
+							if (!fileContentSn.equals(ss0)) {
+								showTimedMessageDialog("", "請先登錄序號!");
+							}
+							else {
+								System.out.println("File Content 164: " + fileContent);
+
+							}
+
+							new logSn().execute();
+							new logCT9().execute();
+							System.out.println("excute 170: " );
+							///////////////////////////////////////////////////////////
+
+
 
 							if (data.getMeasureSuccesses())
 								IBluetoothManager.getInstance().setOrder(Constant.READ_MEASURE_DATA);
@@ -375,7 +442,7 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 
 							if (data.getLabData() != null) {
 								mReadMeasureDataBean = data;
-
+								System.out.println("get data 445 " + data.getData()[12]);
 								double DenxS = densS(0.00000000, 0.00000000, 0.00000000, 0.00000000, 0.00, 0.00, data.getData()[0], data.getData()[1], data.getData()[2], data.getData()[3], data.getData()[4], data.getData()[5], data.getData()[6], data.getData()[7], data.getData()[8], data.getData()[9], data.getData()[10], data.getData()[11], data.getData()[12], data.getData()[13], data.getData()[14], data.getData()[15], data.getData()[16], data.getData()[17], data.getData()[18], data.getData()[19], data.getData()[20], data.getData()[21], data.getData()[22], data.getData()[23], data.getData()[24], data.getData()[25], data.getData()[26], data.getData()[27], data.getData()[28], data.getData()[29], data.getData()[30], 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.00000000, 0.00000000, 0.00000000, 0.00000000, 0.00000000, 0.00000000);
 								double DenxHi = densHi(0.00000000, 0.00000000, 0.00000000, 0.00000000, 0.00, 0.00, data.getData()[0], data.getData()[1], data.getData()[2], data.getData()[3], data.getData()[4], data.getData()[5], data.getData()[6], data.getData()[7], data.getData()[8], data.getData()[9], data.getData()[10], data.getData()[11], data.getData()[12], data.getData()[13], data.getData()[14], data.getData()[15], data.getData()[16], data.getData()[17], data.getData()[18], data.getData()[19], data.getData()[20], data.getData()[21], data.getData()[22], data.getData()[23], data.getData()[24], data.getData()[25], data.getData()[26], data.getData()[27], data.getData()[28], data.getData()[29], data.getData()[30], 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.00000000, 0.00000000, 0.00000000, 0.00000000, 0.00000000, 0.00000000);
 
@@ -484,6 +551,11 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 									m_BestDe00_Value.set(String.valueOf(0));
 									m_hidex_Value.set(String.valueOf(0));
 
+									m_DeC_Value.set(String.valueOf(0));
+									m_DeM_Value.set(String.valueOf(0));
+									m_DeY_Value.set(String.valueOf(0));
+									m_DeK_Value.set(String.valueOf(0));
+
 									m_c100L_Value.set(String.valueOf(0));
 									m_c100a_Value.set(String.valueOf(0));
 									m_c100b_Value.set(String.valueOf(0));
@@ -514,11 +586,6 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 									m_grayb_Value.set(String.valueOf(0));
 
 									m_TVC_Value.set(String.valueOf(0));
-									m_TVM_Value.set(String.valueOf(0));
-									m_TVY_Value.set(String.valueOf(0));
-									m_TVK_Value.set(String.valueOf(0));
-
-									//m_cop_Value.set(String.valueOf(0));
 									m_TVM_Value.set(String.valueOf(0));
 									m_TVY_Value.set(String.valueOf(0));
 									m_TVK_Value.set(String.valueOf(0));
@@ -625,6 +692,8 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 									System.out.println("dot 27 is : " + data.getData()[27]);
 									cmyFilter = "";
 
+									System.out.println("fixFlag & flagC " + fixFlag +","+ flagC);
+
 									if (deg > 218 & deg < 248 & chrome2 > 50 & fixFlag == 0) { //c100
 										DenxC = densC(0.00000000, 0.00000000, 0.00000000, 0.00000000, 0.00, 0.00, data.getData()[0], data.getData()[1], data.getData()[2], data.getData()[3], data.getData()[4], data.getData()[5], data.getData()[6], data.getData()[7], data.getData()[8], data.getData()[9], data.getData()[10], data.getData()[11], data.getData()[12], data.getData()[13], data.getData()[14], data.getData()[15], data.getData()[16], data.getData()[17], data.getData()[18], data.getData()[19], data.getData()[20], data.getData()[21], data.getData()[22], data.getData()[23], data.getData()[24], data.getData()[25], data.getData()[26], data.getData()[27], data.getData()[28], data.getData()[29], data.getData()[30], 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.00000000, 0.00000000, 0.00000000, 0.00000000, 0.00000000, 0.00000000);
 
@@ -664,6 +733,13 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 
 										dec = de00(m1L, m1a, m1b, m2L, m2a, m2b);
 										m_DeC_Value.set(String.valueOf(dec));
+
+										try {
+											deCValueAsFloat.set(Float.parseFloat(m_DeC_Value.get()));
+										} catch (NumberFormatException | NullPointerException e) {
+											deCValueAsFloat.set(0.0f);
+										}
+
 										//m_score_Value.set(String.valueOf(score));
 										m_rgbColorIntC.set(Color.rgb(0, 153, 218));
 										cmyFilter = "C";
@@ -698,6 +774,12 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 										c50TV=Math.round(c50TV * 100d) / 100d;
 										m_TVC_Value.set(String.valueOf(c50TV));
 										deTVc = abs(TC50-c50TV);
+										m_TVCc_Value.set(String.valueOf(deTVc));
+										try {
+											deCTValueAsFloat.set(Float.parseFloat(m_TVCc_Value.get()));
+										} catch (NumberFormatException | NullPointerException e) {
+											deCTValueAsFloat.set(0.0f);
+										}
 										cTm = c50TV;
 										flagC = 0 ;
 									}
@@ -735,6 +817,12 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 										m_m100b_Value.set(String.valueOf(m2b));
 										dem = de00(m1L, m1a, m1b, m2L, m2a, m2b);
 										m_DeM_Value.set(String.valueOf(dem));
+										try {
+											deMValueAsFloat.set(Float.parseFloat(m_DeM_Value.get()));
+										} catch (NumberFormatException | NullPointerException e) {
+											deMValueAsFloat.set(0.0f);
+										}
+
 										//m_score_Value.set(String.valueOf(score));
 										m_rgbColorIntM.set(Color.rgb(186, 11, 121));
 										 cmyFilter = "M";
@@ -764,6 +852,12 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 										m50TV=Math.round(m50TV * 100d) / 100d;
 										m_TVM_Value.set(String.valueOf(m50TV));
 										deTVm = abs(TM50-m50TV);
+										m_TVMc_Value.set(String.valueOf(deTVm));
+										try {
+											deMTValueAsFloat.set(Float.parseFloat(m_TVMc_Value.get()));
+										} catch (NumberFormatException | NullPointerException e) {
+											deMTValueAsFloat.set(0.0f);
+										}
 										mTm = m50TV;
 										flagM = 0 ;
 									}
@@ -802,6 +896,11 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 										m_y100b_Value.set(String.valueOf(m2b));
 										dey = de00(m1L, m1a, m1b, m2L, m2a, m2b);
 										m_DeY_Value.set(String.valueOf(dey));
+										try {
+											deYValueAsFloat.set(Float.parseFloat(m_DeY_Value.get()));
+										} catch (NumberFormatException | NullPointerException e) {
+											deYValueAsFloat.set(0.0f);
+										}
 										m_rgbColorIntY.set(Color.rgb(242, 223, 33));
 										 cmyFilter = "Y";
 										SolidY = DenxY;
@@ -830,6 +929,12 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 										y50TV=Math.round(y50TV * 100d) / 100d;
 										m_TVY_Value.set(String.valueOf(y50TV));
 										deTVy = abs(TY50-y50TV);
+										m_TVYc_Value.set(String.valueOf(deTVy));
+										try {
+											deYTValueAsFloat.set(Float.parseFloat(m_TVYc_Value.get()));
+										} catch (NumberFormatException | NullPointerException e) {
+											deYTValueAsFloat.set(0.0f);
+										}
 										yTm = y50TV;
 										flagY = 0 ;
 									}
@@ -867,6 +972,11 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 										m_k100b_Value.set(String.valueOf(m2b));
 										dek = de00(m1L, m1a, m1b, m2L, m2a, m2b);
 										m_DeK_Value.set(String.valueOf(dek));
+										try {
+											deKValueAsFloat.set(Float.parseFloat(m_DeK_Value.get()));
+										} catch (NumberFormatException | NullPointerException e) {
+											deKValueAsFloat.set(0.0f);
+										}
 										m_rgbColorIntK.set(Color.rgb(58, 58, 58));
 										cmyFilter = "K";
 										SolidK = Denx;
@@ -895,6 +1005,12 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 										k50TV=Math.round(k50TV * 100d) / 100d;
 										m_TVK_Value.set(String.valueOf(k50TV));
 										deTVk = abs(TK50-k50TV);
+										m_TVKc_Value.set(String.valueOf(deTVk));
+										try {
+											deKTValueAsFloat.set(Float.parseFloat(m_TVKc_Value.get()));
+										} catch (NumberFormatException | NullPointerException e) {
+											deKTValueAsFloat.set(0.0f);
+										}
 										kTm= k50TV;
 										flagK = 0 ;
 									}
@@ -913,7 +1029,7 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 										m1a = 0.01;
 										m1b = -1;
 
-										gmL=D50L;
+										gmL= D50L;
 										gma= D50a;
 										gmb= D50b;
 
@@ -1015,8 +1131,17 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 										m_da_Value.set(String.valueOf(da));
 										m_db_Value.set(String.valueOf(db));
 										m_df_Value.set(String.valueOf(df));
+
+										try {
+											deFTValueAsFloat.set(Float.parseFloat(m_df_Value.get()));
+										} catch (NumberFormatException | NullPointerException e) {
+											deFTValueAsFloat.set(0.0f);
+										}
+
 										System.out.println("score  is "+ score + ",dl:" + dl + "," + df+ ",dec" + dec+ "," + dem+ "," + dey+ "," + dek+ ",detv" + deTVc+ "," + deTVm+ "," + deTVy+ "," + deTVk);
 										score = score - abs(dl*2)- abs(df*6)-dec - dem -dey -dek-deTVc - deTVm -deTVy -deTVk;
+
+
 
 										((AppStart) getActivity().getApplication()).setGTL(Double.toString(58));
 										((AppStart) getActivity().getApplication()).setGTa(Double.toString(Ta));
@@ -2016,5 +2141,93 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 		binding = null;
 	}
 
+
+	public String readFile(String fileName, Context context) {
+		File file = new File(context.getFilesDir(), fileName); // Locate the file
+
+		if (!file.exists()) {
+			return "File not found!";
+		}
+
+		StringBuilder content = new StringBuilder();
+		try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+			String line;
+			while ((line = reader.readLine()) != null) {
+				content.append(line).append("\n");
+			}
+		} catch (IOException e) {
+			e.printStackTrace();
+			return "Error reading file: " + e.getMessage();
+		}
+
+		return content.toString().trim(); // Remove trailing newline
+	}
+
+	private void showTimedMessageDialog(String title, String message) {
+		// Create the AlertDialog
+		AlertDialog dialog = new AlertDialog.Builder(requireContext()) // Use requireContext()
+				.setTitle(title)
+				.setMessage(message)
+				.setCancelable(false) // Prevent the user from closing the dialog manually
+				//.setPositiveButton(android.R.string.ok, (dialogInterface, i) -> dialogInterface.dismiss())
+				.create();
+
+		// Show the dialog
+		dialog.show();
+
+		// Use a Handler to dismiss the dialog after 10 seconds
+		new Handler().postDelayed(() -> {
+			if (dialog.isShowing()) {
+				dialog.dismiss();
+			}
+		}, 15000); // 10000 milliseconds = 10 seconds
+	}
+
+
+
+	private class logSn extends AsyncTask<Void, Void, String> {
+		@Override
+		protected String doInBackground(Void... voids) {
+
+			try {
+				//URL url = new URL("https://fredkuo.idv.tw/myapi/getSqlDataDeCo3.php?getCo="+mEditText2.getText());// Change this URL to your PHP script URL
+				URL url = new URL("https://fredkuo.idv.tw/myapi/logSn.php?sn=" + ss0);// Change this URL to your PHP script URL
+				//URL url = new URL("https://pbnapi.ddns.net/myapi/getSn.php?sn="+ss0);// Change this URL to your PHP script URL
+				System.out.println(" Ur in 814 ss0:" + ss0);
+				HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+				// Get the response code
+				int responseCode = connection.getResponseCode();
+				System.out.println("Response Code: " + responseCode);
+
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+			System.out.println(" Ur in 415 CoCode:" + ss0);
+			return null;
+		}
+	}
+
+
+	private class logCT9 extends AsyncTask<Void, Void, String> {
+		@Override
+		protected String doInBackground(Void... voids) {
+
+			try {
+				//URL url = new URL("https://fredkuo.idv.tw/myapi/getSqlDataDeCo3.php?getCo="+mEditText2.getText());// Change this URL to your PHP script URL
+				URL url = new URL("https://fredkuo.idv.tw/myapi/logCT9.php?sn=" + ss0);// Change this URL to your PHP script URL
+				//URL url = new URL("https://pbnapi.ddns.net/myapi/getSn.php?sn="+ss0);// Change this URL to your PHP script URL
+				System.out.println(" Ur in 814 ss0:" + ss0);
+				HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+				// Get the response code
+				int responseCode = connection.getResponseCode();
+				System.out.println("Response Code: " + responseCode);
+
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+			System.out.println(" Ur in 415 CoCode:" + ss0);
+			return null;
+		}
+	}
 
 }

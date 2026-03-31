@@ -16,6 +16,7 @@
     <string name="instructor">工作指令</string>
     <string name="search_device">搜尋設備</string>
     <string name="connect_success">連接成功</string>
+    <string name="connect_fail">連接失敗</string>
     <string name="connect">連接中</string>
     <string name="adjust_device">校準光譜儀</string>
     <string name="global_width">fill_parent</string>

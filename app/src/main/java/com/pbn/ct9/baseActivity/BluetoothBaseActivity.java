@@ -9,6 +9,7 @@ import android.util.Log;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.pbn.ct9.bean.AdjustBean;
 import com.pbn.ct9.bean.DeviceInfoBean;
@@ -29,14 +30,24 @@ import java.util.Objects;
 public abstract class BluetoothBaseActivity extends AppCompatActivity
 {
 	private PlaybackStatus mPlaybackStatus;
-	
+	private boolean isPlaybackReceiverRegistered = false;
+
 	@Override
 	protected void onCreate(@Nullable Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		mPlaybackStatus = new PlaybackStatus();
 		registerReceiver();
 	}
-	
+
+	@Override
+	protected void onDestroy() {
+		if(isPlaybackReceiverRegistered) {
+			unregisterReceiver(mPlaybackStatus);
+			isPlaybackReceiverRegistered = false;
+		}
+		super.onDestroy();
+	}
+
 	private void registerReceiver() {
 		
 		final IntentFilter filter = new IntentFilter();
@@ -66,15 +77,16 @@ public abstract class BluetoothBaseActivity extends AppCompatActivity
 		filter.addAction(Constant.SET_SAVE_MODE);
 		filter.addAction(Constant.SET_BLUETOOTH_NAME);
 		filter.addAction(Constant.ON_FAIL);
-		registerReceiver(mPlaybackStatus, filter);
-		
+		ContextCompat.registerReceiver(this, mPlaybackStatus, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
+		isPlaybackReceiverRegistered = true;
+
 	}
 	
 	private class PlaybackStatus extends BroadcastReceiver
 	{
 		
 		/**
-		 * 接收 {@link com.pbn.ct9.ble.BluetoothManager} 的廣播訊息
+		 * 接收藍牙管理層送出的廣播訊息
 		 */
 		@Override
 		public void onReceive(Context context, Intent intent) {

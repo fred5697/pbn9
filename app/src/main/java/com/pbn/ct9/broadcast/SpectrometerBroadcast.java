@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentActivity;
 
 import com.pbn.ct9.bean.MeasureBean;
@@ -34,7 +35,7 @@ public class SpectrometerBroadcast
 		filter.addAction(Constant.READ_MEASURE_DATA);
 		filter.addAction(Constant.READ_RGB_MEASURE_DATA);
 		mFragmentActivity = fragmentActivity;
-		mFragmentActivity.registerReceiver(mSpectrometer, filter);
+		ContextCompat.registerReceiver(mFragmentActivity, mSpectrometer, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
 	}
 	
 	/**

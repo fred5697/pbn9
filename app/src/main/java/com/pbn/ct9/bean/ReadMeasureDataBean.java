@@ -47,10 +47,6 @@ public class ReadMeasureDataBean implements Serializable
 	}
 
 	
-	/**
-	 * @param measureMode 0-SCI 1-SCE 2-SCI+SCE
-	 */
-
 
 	public int getLightSource() {
 		return lightSource;
@@ -132,7 +128,9 @@ public class ReadMeasureDataBean implements Serializable
 	 * @param data
 	 */
 	public void setData(float[] data) {
+		//System.out.println("get data 445 " + data.getData()[12]);
 		this.data = data;
+
 	}
 
 
@@ -182,7 +180,10 @@ public class ReadMeasureDataBean implements Serializable
 				.append(wavelengthsCount)
 				.append("\n")
 				.append("反射率：")// reflectivity
-				.append(ByteUtil.printArrays(data));
+				.append(data == null ? "null" : ByteUtil.printArrays(data));
+		if(data != null && data.length > 12) {
+			System.out.println("get data bean 188 " + data[12]);
+		}
 
 		if(labData != null) {
 			sb.append("\n")

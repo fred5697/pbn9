@@ -1,5 +1,6 @@
 package com.pbn.ct9.ui.memberCenter;
 import android.os.Bundle;
+import android.os.Handler;
 import android.util.Log;
 import android.widget.TextView;
 
@@ -19,18 +20,39 @@ import com.kongzue.dialog.v3.MessageDialog;
 
 public class BleDeviceAdjust extends BluetoothBaseActivity
 {
+	private static final long NOTIFY_READY_TIMEOUT_MS = 3000L;
+	private static final long NOTIFY_READY_POLL_INTERVAL_MS = 200L;
+	private static final long DISPLAY_PARAM_RESPONSE_TIMEOUT_MS = 4000L;
+	private final Handler uiHandler = new Handler();
+	private boolean hasRetriedNotifySetup = false;
+	private boolean isWaitingDisplayParamResponse = false;
+	private final Runnable displayParamTimeoutRunnable = () -> {
+		if(!isWaitingDisplayParamResponse) {
+			return;
+		}
+		isWaitingDisplayParamResponse = false;
+		WaitDialogUtil.dismiss();
+		whiteAdjust();
+	};
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.activity_ble_device_adjust);
 //		test();
-		if(IBluetoothManager.getInstance().connect_init && IBluetoothManager.getInstance().isConnected()) {
-			setDeviceDisplayParam();
+		if(IBluetoothManager.getInstance().isConnected()) {
+			waitForNotifyAndSetDisplayParam(System.currentTimeMillis() + NOTIFY_READY_TIMEOUT_MS);
 		}
 		else {
 			useGenericOkMsgBox("請先與光譜儀做配對!");
 		}
+	}
+
+	@Override
+	protected void onDestroy() {
+		uiHandler.removeCallbacks(displayParamTimeoutRunnable);
+		uiHandler.removeCallbacksAndMessages(null);
+		super.onDestroy();
 	}
 
 	private void test() {
@@ -52,7 +74,32 @@ public class BleDeviceAdjust extends BluetoothBaseActivity
 	}
 
 	//region 光譜儀設定預設參數
+	private void waitForNotifyAndSetDisplayParam(long deadline) {
+		if(isFinishing()) {
+			return;
+		}
+		if(IBluetoothManager.getInstance().connect_init && IBluetoothManager.getInstance().isConnected()) {
+			hasRetriedNotifySetup = false;
+			setDeviceDisplayParam();
+			return;
+		}
+		WaitDialogUtil.show(BleDeviceAdjust.this, getString(R.string.adjust_setting));
+		if(IBluetoothManager.getInstance().isConnected() && !hasRetriedNotifySetup) {
+			hasRetriedNotifySetup = true;
+			IBluetoothManager.getInstance().setNotify();
+		}
+		if(System.currentTimeMillis() >= deadline) {
+			WaitDialogUtil.dismiss();
+			useGenericOkMsgBox("藍牙初始化尚未完成，請重新配對後再試一次!");
+			return;
+		}
+		uiHandler.postDelayed(() -> waitForNotifyAndSetDisplayParam(deadline), NOTIFY_READY_POLL_INTERVAL_MS);
+	}
+
 	private void setDeviceDisplayParam() {
+		isWaitingDisplayParamResponse = true;
+		uiHandler.removeCallbacks(displayParamTimeoutRunnable);
+		uiHandler.postDelayed(displayParamTimeoutRunnable, DISPLAY_PARAM_RESPONSE_TIMEOUT_MS);
 		IBluetoothManager.getInstance().displayParam = new DisplayParam();
 		IBluetoothManager.getInstance().setOrder(Constant.SET_DEVICE_DISPLAY_PARAM);
 		WaitDialogUtil.show(BleDeviceAdjust.this, getString(R.string.adjust_setting));
@@ -61,6 +108,8 @@ public class BleDeviceAdjust extends BluetoothBaseActivity
 	public void onSetDeviceDisplayParam(byte state) {
 		super.onSetDeviceDisplayParam(state);
 
+		isWaitingDisplayParamResponse = false;
+		uiHandler.removeCallbacks(displayParamTimeoutRunnable);
 		WaitDialogUtil.dismiss();
 		if(state == 0x00) {
 			whiteAdjust();
@@ -110,6 +159,7 @@ public class BleDeviceAdjust extends BluetoothBaseActivity
 	public void onWhiteAdjust(AdjustBean bean) {
 		super.onWhiteAdjust(bean);
 
+		isWaitingDisplayParamResponse = false;
 		WaitDialogUtil.dismiss();
 		if(bean.getAdjustState() == 0x00) {
 			blackAdjust();
