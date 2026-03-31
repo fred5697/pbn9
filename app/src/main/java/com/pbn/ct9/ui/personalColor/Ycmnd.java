@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.pbn.ct9.AppStart;
 import com.pbn.ct9.R;
+import com.pbn.ct9.utils.WindowInsetHelper;
 
 public class Ycmnd extends AppCompatActivity {
 
@@ -17,6 +18,8 @@ public class Ycmnd extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_ycmnd);
+        WindowInsetHelper.enableEdgeToEdge(this);
+        WindowInsetHelper.applySystemBarPadding(findViewById(android.R.id.content), true, true, true, true);
 
         String YTL = ((AppStart) this.getApplication()).getYTL();
         System.out.println(":YTLmmd!"+ YTL );

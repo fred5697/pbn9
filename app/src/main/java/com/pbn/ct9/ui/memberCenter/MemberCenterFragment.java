@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
 import com.pbn.ct9.databinding.FragmentMemberCenterBinding;
+import com.pbn.ct9.utils.WindowInsetHelper;
 
 /**
  * 個人中心
@@ -22,6 +23,7 @@ public class MemberCenterFragment extends Fragment
 			ViewGroup container, Bundle savedInstanceState) {
 		binding = FragmentMemberCenterBinding.inflate(inflater, container, false);
 		binding.setFragment(this);
+		WindowInsetHelper.applySystemBarPadding(binding.getRoot(), true, true, true, true);
 		
 		return binding.getRoot();
 	}

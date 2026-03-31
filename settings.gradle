@@ -13,6 +13,7 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         maven { url 'https://jitpack.io' }
+        flatDir { dirs("$rootDir/app/libs") }
     }
 }
 rootProject.name = "PBN9"

@@ -33,6 +33,25 @@
     <string name="adjust_fail">校準失敗，請校準後在使用!</string>
 
     <!-- 測量 -->
+    <string name="measure_paper">測量紙張</string>
+    <string name="measure_sample">測量樣本</string>
+    <string name="paper_label">紙張</string>
+    <string name="density_label">濃度</string>
+    <string name="delta_tone_label">色差</string>
+    <string name="gray_label">灰平衡</string>
+    <string name="score_label">分數</string>
+    <string name="measuring">測量中請稍後…</string>
+    <string name="reset_label">重置中請稍後…</string>
     <string name="measure_fail">測量失敗，請在測量一次</string>
+
+    <!-- 光譜儀配對 / 校準流程 -->
+    <string name="prompt_pair_spectrometer">請先配對光譜儀</string>
+    <string name="prompt_register_serial">請先完成目前裝置序號註冊</string>
+    <string name="ble_init_not_ready_retry">光譜儀初始化尚未完成，請稍後再試</string>
+    <string name="spectrometer_init_failed">光譜儀初始化失敗，請重新配對後再試</string>
+    <string name="adjust_success">校準成功</string>
+    <string name="calibration_message_title">校準訊息</string>
+    <string name="calibrate_before_proceed">請先完成校準再繼續</string>
+    <string name="ok">確定</string>
 
 </resources>

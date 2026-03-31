@@ -34,6 +34,7 @@ import com.pbn.ct9.databinding.ActivityBleDeviceSearchBinding;
 import com.pbn.ct9.ui.adapter.BluetoothInfoAdapter;
 import com.pbn.ct9.utils.Constant;
 import com.pbn.ct9.utils.WaitDialogUtil;
+import com.pbn.ct9.utils.WindowInsetHelper;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -95,6 +96,8 @@ public class BleDeviceSearch extends AppCompatActivity
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		binding = DataBindingUtil.setContentView(this, R.layout.activity_ble_device_search);
+		WindowInsetHelper.enableEdgeToEdge(this);
+		WindowInsetHelper.applySystemBarPadding(binding.getRoot(), true, true, true, true);
 		binding.setActivityMsg(mMsg); //綁定 Layout 上 Data 的成員
 //		binding.setActivity(this);
 

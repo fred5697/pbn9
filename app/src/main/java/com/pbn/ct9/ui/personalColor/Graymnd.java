@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.pbn.ct9.AppStart;
 import com.pbn.ct9.R;
+import com.pbn.ct9.utils.WindowInsetHelper;
 
 public class Graymnd extends AppCompatActivity {
 
@@ -17,6 +18,8 @@ public class Graymnd extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_graymnd);
+        WindowInsetHelper.enableEdgeToEdge(this);
+        WindowInsetHelper.applySystemBarPadding(findViewById(android.R.id.content), true, true, true, true);
 
         String GTL = ((AppStart) this.getApplication()).getGTL();
         System.out.println(":GTLmmd!"+ GTL );

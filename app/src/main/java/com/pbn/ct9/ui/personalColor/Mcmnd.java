@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.pbn.ct9.AppStart;
 import com.pbn.ct9.R;
+import com.pbn.ct9.utils.WindowInsetHelper;
 
 public class Mcmnd extends AppCompatActivity {
 
@@ -17,6 +18,8 @@ public class Mcmnd extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_mcmnd);
+        WindowInsetHelper.enableEdgeToEdge(this);
+        WindowInsetHelper.applySystemBarPadding(findViewById(android.R.id.content), true, true, true, true);
 
         String MTL = ((AppStart) this.getApplication()).getMTL();
         System.out.println(":MTLmmd!"+ MTL );

@@ -3,11 +3,13 @@ package com.pbn.ct9;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.MotionEvent;
+import android.view.View;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.pbn.ct9.databinding.ActivityMainBinding;
+import com.pbn.ct9.utils.WindowInsetHelper;
 //import com.pbn.ct9.ui.personalColor.SwipeLeft;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -52,8 +54,12 @@ public class MainActivity extends AppCompatActivity
 		super.onCreate(savedInstanceState);
 		binding = ActivityMainBinding.inflate(getLayoutInflater());
 		setContentView(binding.getRoot());
+		WindowInsetHelper.enableEdgeToEdge(this);
 		
 		BottomNavigationView navView = findViewById(R.id.nav_view);
+		View navHost = findViewById(R.id.nav_host_fragment_activity_main);
+		WindowInsetHelper.applySystemBarPadding(navHost, true, true, true, false);
+		WindowInsetHelper.applySystemBarPadding(navView, true, false, true, true);
 		// Passing each menu ID as a set of Ids because each
 		// menu should be considered as top level destinations.
 		AppBarConfiguration appBarConfiguration = new AppBarConfiguration.Builder(

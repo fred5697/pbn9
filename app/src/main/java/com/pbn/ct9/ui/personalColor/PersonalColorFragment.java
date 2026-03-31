@@ -41,6 +41,7 @@ import com.pbn.ct9.ui.home.HomeFragment;
 import com.pbn.ct9.utils.Constant;
 import com.pbn.ct9.utils.MessageDialogUtil;
 import com.pbn.ct9.utils.WaitDialogUtil;
+import com.pbn.ct9.utils.WindowInsetHelper;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -374,6 +375,7 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 
 		binding = FragmentPersonalColorBinding.inflate(inflater, container, false);
 		View root = binding.getRoot();
+		WindowInsetHelper.applySystemBarPadding(root, true, true, true, true);
 
 		root.findViewById(R.id.mRadioButton0).setOnClickListener(this);
 		root.findViewById(R.id.mRadioButton1).setOnClickListener(this);
@@ -400,7 +402,7 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 
 							if (!fileContent.equals("1")) {
 								System.out.println("File Content not 1: " + fileContent);
-								showTimedMessageDialog("", "請先登錄序號!");
+								showTimedMessageDialog("", getString(R.string.prompt_register_serial));
 							}
 							else {
 								System.out.println("File Content 236: " + fileContent);
@@ -414,7 +416,7 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 							System.out.println("File Content: " + fileContentSn);
 
 							if (!fileContentSn.equals(ss0)) {
-								showTimedMessageDialog("", "請先登錄序號!");
+								showTimedMessageDialog("", getString(R.string.prompt_register_serial));
 							}
 							else {
 								System.out.println("File Content 164: " + fileContent);
@@ -1907,41 +1909,41 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 	private String mBtn = "";
 	public void measureTargetColorp() {
 		if(IBluetoothManager.getInstance().connect_init && IBluetoothManager.getInstance().isConnected()) {
-			WaitDialogUtil.show((AppCompatActivity) getActivity(), "測量中xp", 2000, null);
+			WaitDialogUtil.show((AppCompatActivity) getActivity(), getString(R.string.measuring), 2000, null);
 			IBluetoothManager.getInstance().setOrder(Constant.MEASURE);
 			mBtn = "measureTargetColorp";
 		}
 		else
-			MessageDialogUtil.okMsgBox((AppCompatActivity) getActivity(), getString(R.string.msg_box_title), "請先與光譜儀做配對!");
+			MessageDialogUtil.okMsgBox((AppCompatActivity) getActivity(), getString(R.string.msg_box_title), getString(R.string.prompt_pair_spectrometer));
 	}
 
 	public void measureTargetreset() {
 		if(IBluetoothManager.getInstance().connect_init && IBluetoothManager.getInstance().isConnected()) {
-			WaitDialogUtil.show((AppCompatActivity) getActivity(), "reset", 2000, null);
+			WaitDialogUtil.show((AppCompatActivity) getActivity(), getString(R.string.reset_label), 2000, null);
 			//IBluetoothManager.getInstance().setOrder(Constant.MEASURE);
 			mBtn = "measureTargetreset";
 		}
 		else
-			MessageDialogUtil.okMsgBox((AppCompatActivity) getActivity(), getString(R.string.msg_box_title), "請先與光譜儀做配對!");
+			MessageDialogUtil.okMsgBox((AppCompatActivity) getActivity(), getString(R.string.msg_box_title), getString(R.string.prompt_pair_spectrometer));
 	}
 	public void measureTargetColor1() {
 		if(IBluetoothManager.getInstance().connect_init && IBluetoothManager.getInstance().isConnected()) {
-			WaitDialogUtil.show((AppCompatActivity) getActivity(), "測量中x1", 2000, null);
+			WaitDialogUtil.show((AppCompatActivity) getActivity(), getString(R.string.measuring), 2000, null);
 			IBluetoothManager.getInstance().setOrder(Constant.MEASURE);
 			mBtn = "measureTargetColor1";
 		}
 		else
-			MessageDialogUtil.okMsgBox((AppCompatActivity) getActivity(), getString(R.string.msg_box_title), "請先與光譜儀做配對!");
+			MessageDialogUtil.okMsgBox((AppCompatActivity) getActivity(), getString(R.string.msg_box_title), getString(R.string.prompt_pair_spectrometer));
 	}
 
 	public void measureTargetColor2() {
 		if(IBluetoothManager.getInstance().connect_init && IBluetoothManager.getInstance().isConnected()) {
-			WaitDialogUtil.show((AppCompatActivity) getActivity(), "測量中x2", 2000, null);
+			WaitDialogUtil.show((AppCompatActivity) getActivity(), getString(R.string.measuring), 2000, null);
 			IBluetoothManager.getInstance().setOrder(Constant.MEASURE);
 			mBtn = "measureTargetColor2";
 		}
 		else
-			MessageDialogUtil.okMsgBox((AppCompatActivity) getActivity(), getString(R.string.msg_box_title), "請先與光譜儀做配對!");
+			MessageDialogUtil.okMsgBox((AppCompatActivity) getActivity(), getString(R.string.msg_box_title), getString(R.string.prompt_pair_spectrometer));
 	}
 
 	public void measureTargetColor3() {
@@ -1989,12 +1991,12 @@ public class PersonalColorFragment extends Fragment implements View.OnClickListe
 
 	public void measureTargetColorf() {
 		if(IBluetoothManager.getInstance().connect_init && IBluetoothManager.getInstance().isConnected()) {
-			WaitDialogUtil.show((AppCompatActivity) getActivity(), "測量中xf", 2000, null);
+			WaitDialogUtil.show((AppCompatActivity) getActivity(), getString(R.string.measuring), 2000, null);
 			IBluetoothManager.getInstance().setOrder(Constant.MEASURE);
 			mBtn = "measureTargetColorf";
 		}
 		else
-			MessageDialogUtil.okMsgBox((AppCompatActivity) getActivity(), getString(R.string.msg_box_title), "請先與光譜儀做配對!");
+			MessageDialogUtil.okMsgBox((AppCompatActivity) getActivity(), getString(R.string.msg_box_title), getString(R.string.prompt_pair_spectrometer));
 	}
 
 	@RequiresApi(api = Build.VERSION_CODES.N)

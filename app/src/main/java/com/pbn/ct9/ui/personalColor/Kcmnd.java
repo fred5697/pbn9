@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.pbn.ct9.AppStart;
 import com.pbn.ct9.R;
+import com.pbn.ct9.utils.WindowInsetHelper;
 
 public class Kcmnd extends AppCompatActivity {
 
@@ -17,6 +18,8 @@ public class Kcmnd extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_kcmnd);
+        WindowInsetHelper.enableEdgeToEdge(this);
+        WindowInsetHelper.applySystemBarPadding(findViewById(android.R.id.content), true, true, true, true);
 
         String KTL = ((AppStart) this.getApplication()).getKTL();
         System.out.println(":KTLmmd!"+ KTL );

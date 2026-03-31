@@ -16,6 +16,7 @@ import com.pbn.ct9.infra.api.model.responese.ResponseGetDeviceUserID;
 import com.pbn.ct9.utils.Constant;
 import com.pbn.ct9.utils.MessageDialogUtil;
 import com.pbn.ct9.utils.WaitDialogUtil;
+import com.pbn.ct9.utils.WindowInsetHelper;
 import com.kongzue.dialog.v3.MessageDialog;
 
 public class BleDeviceAdjust extends BluetoothBaseActivity
@@ -39,12 +40,14 @@ public class BleDeviceAdjust extends BluetoothBaseActivity
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.activity_ble_device_adjust);
+		WindowInsetHelper.enableEdgeToEdge(this);
+		WindowInsetHelper.applySystemBarPadding(findViewById(android.R.id.content), true, true, true, true);
 //		test();
 		if(IBluetoothManager.getInstance().isConnected()) {
 			waitForNotifyAndSetDisplayParam(System.currentTimeMillis() + NOTIFY_READY_TIMEOUT_MS);
 		}
 		else {
-			useGenericOkMsgBox("請先與光譜儀做配對!");
+			useGenericOkMsgBox(getString(R.string.prompt_pair_spectrometer));
 		}
 	}
 
@@ -90,7 +93,7 @@ public class BleDeviceAdjust extends BluetoothBaseActivity
 		}
 		if(System.currentTimeMillis() >= deadline) {
 			WaitDialogUtil.dismiss();
-			useGenericOkMsgBox("藍牙初始化尚未完成，請重新配對後再試一次!");
+			useGenericOkMsgBox(getString(R.string.ble_init_not_ready_retry));
 			return;
 		}
 		uiHandler.postDelayed(() -> waitForNotifyAndSetDisplayParam(deadline), NOTIFY_READY_POLL_INTERVAL_MS);
@@ -115,7 +118,7 @@ public class BleDeviceAdjust extends BluetoothBaseActivity
 			whiteAdjust();
 		}
 		else {
-			useGenericOkMsgBox("光譜儀初始設定失敗，請校準後在進行操作!!");
+			useGenericOkMsgBox(getString(R.string.spectrometer_init_failed));
 		}
 	}
 	//endregion
@@ -176,7 +179,7 @@ public class BleDeviceAdjust extends BluetoothBaseActivity
 		String msg = getString(R.string.adjust_fail);
 		if(bean.getAdjustState() == 0x00) {
 			IBluetoothManager.getInstance().adjust_success = true;
-			msg = "校準光譜儀成功";
+			msg = getString(R.string.adjust_success);
 		}
 		else {
 			IBluetoothManager.getInstance().adjust_success = false;
@@ -187,12 +190,12 @@ public class BleDeviceAdjust extends BluetoothBaseActivity
 	//endregion
 
 	private void useGenericOkMsgBox(String msg) {
-		MessageDialogUtil.okMsgBox(BleDeviceAdjust.this, "校準訊息", msg, BleDeviceAdjust.this::finish);
+		MessageDialogUtil.okMsgBox(BleDeviceAdjust.this, getString(R.string.calibration_message_title), msg, BleDeviceAdjust.this::finish);
 	}
 
 	@Override public void onBackPressed() {
 		if(!IBluetoothManager.getInstance().adjust_success) {
-			useGenericOkMsgBox("請先校正光譜儀在進行操作!!");
+			useGenericOkMsgBox(getString(R.string.calibrate_before_proceed));
 		}
 		else {
 			super.onBackPressed();

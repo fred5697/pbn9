@@ -18,8 +18,12 @@
         tools:context=".ui.personalColor.PersonalColorFragment">
 
     <androidx.cardview.widget.CardView
-        android:layout_width="380dp"
-        android:layout_height="550dp"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="8dp"
+        android:layout_marginBottom="8dp"
         android:background="@color/white"
         app:cardCornerRadius="5dp"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -40,7 +44,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:onClick="@{() -> fragment.measureTargetColorp()}"
-            android:text="量測紙張"
+            android:text="@string/measure_paper"
 
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
@@ -56,7 +60,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:onClick="@{() -> fragment.measureTargetColor2()}"
-            android:text="樣本量測"
+            android:text="@string/measure_sample"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.755"
@@ -68,7 +72,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="紙張"
+            android:text="@string/paper_label"
 
             android:textSize="16sp"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -176,7 +180,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="濃度"
+            android:text="@string/density_label"
 
 
             android:textSize="16sp"
@@ -266,7 +270,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="色差/版調"
+            android:text="@string/delta_tone_label"
             android:textSize="16sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
@@ -799,7 +803,7 @@
             android:id="@+id/textView"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Gray"
+            android:text="@string/gray_label"
             android:textSize="16sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
@@ -812,7 +816,7 @@
             android:id="@+id/textView9"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="分數:"
+            android:text="@string/score_label"
             android:textSize="16sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"

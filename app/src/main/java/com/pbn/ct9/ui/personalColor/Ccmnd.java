@@ -13,6 +13,7 @@ import androidx.databinding.ObservableField;
 
 import com.pbn.ct9.AppStart;
 import com.pbn.ct9.R;
+import com.pbn.ct9.utils.WindowInsetHelper;
 
 import java.text.NumberFormat;
 import java.text.ParseException;
@@ -24,6 +25,8 @@ public class Ccmnd extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_ccmnd);
+        WindowInsetHelper.enableEdgeToEdge(this);
+        WindowInsetHelper.applySystemBarPadding(findViewById(android.R.id.content), true, true, true, true);
 
         String CTL = ((AppStart) this.getApplication()).getCTL();
         System.out.println(":CTLmmd!"+ CTL );
